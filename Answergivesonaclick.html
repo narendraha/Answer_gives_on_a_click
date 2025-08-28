@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFib Knowledge Quiz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 700px;
+            overflow: hidden;
+        }
+        
+        .quiz-header {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .quiz-header h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            background-color: rgba(255, 255, 255, 0.3);
+            height: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            background-color: #2ecc71;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .quiz-body {
+            padding: 25px;
+        }
+        
+        .question-number {
+            color: #3498db;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .question-text {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            line-height: 1.4;
+        }
+        
+        .options-container {
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 2px solid #e6e6e6;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            border-color: #3498db;
+            background-color: #f8f9fa;
+        }
+        
+        .option input {
+            display: none;
+        }
+        
+        .checkmark {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .checkbox .checkmark {
+            border-radius: 5px;
+        }
+        
+        .option input:checked ~ .checkmark {
+            border-color: #3498db;
+            background-color: #3498db;
+        }
+        
+        .checkmark:after {
+            content: "";
+            display: none;
+            width: 6px;
+            height: 12px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+            margin-top: -2px;
+        }
+        
+        .checkbox .checkmark:after {
+            width: 10px;
+            height: 14px;
+        }
+        
+        .option input:checked ~ .checkmark:after {
+            display: block;
+        }
+        
+        .option-text {
+            font-size: 17px;
+            color: #34495e;
+        }
+        
+        .feedback {
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .correct {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .incorrect {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .feedback-icon {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        
+        .explanation {
+            margin-top: 15px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto 0;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 250px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+        
+        .results h3 {
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .score {
+            font-size: 72px;
+            color: #3498db;
+            margin: 20px 0;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .correct-answer {
+            border-color: #2ecc71;
+            background-color: #d4edda;
+        }
+        
+        .correct-answer .checkmark {
+            border-color: #2ecc71;
+            background-color: #2ecc71;
+        }
+        
+        .incorrect-answer {
+            border-color: #e74c3c;
+            background-color: #f8d7da;
+        }
+        
+        .incorrect-answer .checkmark {
+            border-color: #e74c3c;
+            background-color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h2>Atrial Fibrillation Knowledge Quiz</h2>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+        
+        <div class="quiz-body">
+            <div id="question-container">
+                <div class="question-number" id="question-number">Question 1 of 6</div>
+                <h3 class="question-text" id="question-text">What is the most common symptom of atrial fibrillation?</h3>
+                
+                <div class="options-container" id="options-container">
+                    <!-- Options will be inserted here -->
+                </div>
+                
+                <div class="feedback" id="feedback">
+                    <div id="feedback-content"></div>
+                    <div class="explanation" id="explanation"></div>
+                </div>
+                
+                <button class="submit-btn" id="submit-btn">Submit Answer</button>
+            </div>
+            
+            <div class="results" id="results">
+                <h3>Quiz Completed!</h3>
+                <p>Your final score:</p>
+                <div class="score" id="score">0/6</div>
+                <button class="restart-btn" id="restart-btn">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Quiz questions data
+            const questions = [
+                {
+                    type: "radio",
+                    question: "What is the most common symptom of atrial fibrillation?",
+                    options: [
+                        "Chest pain",
+                        "Palpitations",
+                        "Shortness of breath",
+                        "Fatigue"
+                    ],
+                    correctAnswer: 1,
+                    explanation: "Palpitations (a feeling of rapid, fluttering, or pounding heartbeats) are the most common symptom of atrial fibrillation. While other symptoms like shortness of breath and fatigue can occur, palpitations are reported by most patients."
+                },
+                {
+                    type: "checkbox",
+                    question: "Which of the following are risk factors for developing atrial fibrillation? (Select all that apply)",
+                    options: [
+                        "Advanced age",
+                        "Hypertension",
+                        "Regular exercise",
+                        "Obesity",
+                        "Low cholesterol"
+                    ],
+                    correctAnswer: [0, 1, 3],
+                    explanation: "Advanced age, hypertension, and obesity are significant risk factors for AFib. Regular exercise is generally protective against most cardiovascular diseases, and low cholesterol is not directly associated with increased AFib risk."
+                },
+                {
+                    type: "radio",
+                    question: "Which medication class is primarily used for rate control in atrial fibrillation?",
+                    options: [
+                        "Anticoagulants",
+                        "Beta-blockers",
+                        "Antiarrhythmics",
+                        "Diuretics"
+                    ],
+                    correctAnswer: 1,
+                    explanation: "Beta-blockers are commonly used for rate control in AFib to slow down the ventricular response. While antiarrhythmics are used for rhythm control, anticoagulants are used for stroke prevention, and diuretics for fluid management."
+                },
+                {
+                    type: "checkbox",
+                    question: "Which of the following are potential complications of untreated atrial fibrillation? (Select all that apply)",
+                    options: [
+                        "Stroke",
+                        "Heart failure",
+                        "Kidney stones",
+                        "Cognitive decline",
+                        "Improved exercise tolerance"
+                    ],
+                    correctAnswer: [0, 1, 3],
+                    explanation: "Untreated AFib can lead to stroke (due to blood clots forming in the atria), heart failure (as the heart works less efficiently), and cognitive decline (possibly due to silent strokes). It does not cause kidney stones or improve exercise tolerance."
+                },
+                {
+                    type: "radio",
+                    question: "What is the primary goal of anticoagulation therapy in atrial fibrillation patients?",
+                    options: [
+                        "Control heart rate",
+                        "Restore normal rhythm",
+                        "Prevent blood clots and stroke",
+                        "Reduce blood pressure"
+                    ],
+                    correctAnswer: 2,
+                    explanation: "The primary goal of anticoagulation therapy in AFib patients is to prevent the formation of blood clots that can lead to stroke. Atrial fibrillation increases stroke risk by 5-fold, making anticoagulation crucial for many patients."
+                },
+                {
+                    type: "checkbox",
+                    question: "Which of the following are treatment options for atrial fibrillation? (Select all that apply)",
+                    options: [
+                        "Lifestyle modifications",
+                        "Medication",
+                        "Cardioversion",
+                        "Ablation therapy",
+                        "Chemotherapy"
+                    ],
+                    correctAnswer: [0, 1, 2, 3],
+                    explanation: "AFib treatment options include lifestyle modifications (weight loss, managing sleep apnea), medications (rate/rhythm control, anticoagulants), cardioversion (electrical or chemical), and ablation procedures. Chemotherapy is not a standard AFib treatment."
+                }
+            ];
+
+            // DOM elements
+            const questionNumberElement = document.getElementById('question-number');
+            const questionTextElement = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackElement = document.getElementById('feedback');
+            const feedbackContent = document.getElementById('feedback-content');
+            const explanationElement = document.getElementById('explanation');
+            const submitButton = document.getElementById('submit-btn');
+            const progressBar = document.getElementById('progress');
+            const resultsContainer = document.getElementById('results');
+            const scoreElement = document.getElementById('score');
+            const restartButton = document.getElementById('restart-btn');
+
+            // Quiz state variables
+            let currentQuestionIndex = 0;
+            let score = 0;
+            let answerSelected = false;
+
+            // Initialize quiz
+            function initializeQuiz() {
+                currentQuestionIndex = 0;
+                score = 0;
+                loadQuestion();
+            }
+
+            // Load current question
+            function loadQuestion() {
+                const currentQuestion = questions[currentQuestionIndex];
+                answerSelected = false;
+                
+                // Update progress bar
+                progressBar.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+                
+                // Update question number and text
+                questionNumberElement.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+                questionTextElement.textContent = currentQuestion.question;
+                
+                // Clear previous options and feedback
+                optionsContainer.innerHTML = '';
+                feedbackElement.style.display = 'none';
+                feedbackElement.className = 'feedback';
+                
+                // Create options
+                currentQuestion.options.forEach((option, index) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.className = `option ${currentQuestion.type === 'checkbox' ? 'checkbox' : ''}`;
+                    
+                    optionElement.innerHTML = `
+                        <input type="${currentQuestion.type}" id="option-${index}" name="quiz-option" value="${index}">
+                        <span class="checkmark"></span>
+                        <label for="option-${index}" class="option-text">${option}</label>
+                    `;
+                    
+                    optionsContainer.appendChild(optionElement);
+                    
+                    // Add event listener to option
+                    optionElement.addEventListener('click', function() {
+                        if (!answerSelected) {
+                            const input = this.querySelector('input');
+                            if (currentQuestion.type === 'radio') {
+                                // For radio buttons, just select the clicked option
+                                input.checked = true;
+                                checkAnswer();
+                            } else {
+                                // For checkboxes, toggle selection
+                                input.checked = !input.checked;
+                                this.classList.toggle('selected', input.checked);
+                            }
+                        }
+                    });
+                });
+                
+                // Update submit button text
+                submitButton.textContent = currentQuestionIndex === questions.length - 1 ? 'Finish Quiz' : 'Submit Answer';
+            }
+
+            // Check answer
+            function checkAnswer() {
+                const currentQuestion = questions[currentQuestionIndex];
+                const selectedOptions = getSelectedOptions();
+                
+                if (selectedOptions.length === 0) return;
+                
+                answerSelected = true;
+                let isCorrect = false;
+                
+                if (currentQuestion.type === 'radio') {
+                    isCorrect = parseInt(selectedOptions[0]) === currentQuestion.correctAnswer;
+                } else {
+                    // For checkboxes, check if the selected options exactly match the correct answers
+                    const correctAnswers = currentQuestion.correctAnswer;
+                    isCorrect = selectedOptions.length === correctAnswers.length && 
+                                selectedOptions.every(option => correctAnswers.includes(parseInt(option)));
+                }
+                
+                // Show feedback
+                showFeedback(isCorrect, currentQuestion);
+                
+                // Update score
+                if (isCorrect) {
+                    score++;
+                }
+            }
+
+            // Get selected options
+            function getSelectedOptions() {
+                const selectedOptions = [];
+                const optionInputs = optionsContainer.querySelectorAll('input');
+                
+                optionInputs.forEach(input => {
+                    if (input.checked) {
+                        selectedOptions.push(input.value);
+                    }
+                });
+                
+                return selectedOptions;
+            }
+
+            // Show feedback
+            function showFeedback(isCorrect, question) {
+                feedbackElement.style.display = 'block';
+                feedbackElement.classList.add(isCorrect ? 'correct' : 'incorrect');
+                
+                const icon = isCorrect ? 
+                    '<i class="fas fa-check-circle feedback-icon"></i>' : 
+                    '<i class="fas fa-times-circle feedback-icon"></i>';
+                
+                feedbackContent.innerHTML = `${icon} ${isCorrect ? 'Correct!' : 'Incorrect!'}`;
+                explanationElement.textContent = question.explanation;
+                
+                // Highlight correct and incorrect answers
+                const options = optionsContainer.querySelectorAll('.option');
+                
+                if (question.type === 'radio') {
+                    // For single choice questions
+                    options.forEach((option, index) => {
+                        if (index === question.correctAnswer) {
+                            option.classList.add('correct-answer');
+                        } else if (option.querySelector('input').checked && index !== question.correctAnswer) {
+                            option.classList.add('incorrect-answer');
+                        }
+                    });
+                } else {
+                    // For multiple choice questions
+                    options.forEach((option, index) => {
+                        if (question.correctAnswer.includes(index)) {
+                            option.classList.add('correct-answer');
+                        } else if (option.querySelector('input').checked && !question.correctAnswer.includes(index)) {
+                            option.classList.add('incorrect-answer');
+                        }
+                    });
+                }
+            }
+
+            // Show results
+            function showResults() {
+                document.getElementById('question-container').style.display = 'none';
+                resultsContainer.style.display = 'block';
+                scoreElement.textContent = `${score}/${questions.length}`;
+                
+                // Complete progress bar
+                progressBar.style.width = '100%';
+            }
+
+            // Event listeners
+            submitButton.addEventListener('click', function() {
+                if (!answerSelected) {
+                    checkAnswer();
+                } else {
+                    // Move to next question or show results
+                    currentQuestionIndex++;
+                    
+                    if (currentQuestionIndex < questions.length) {
+                        loadQuestion();
+                    } else {
+                        showResults();
+                    }
+                }
+            });
+
+            restartButton.addEventListener('click', function() {
+                resultsContainer.style.display = 'none';
+                document.getElementById('question-container').style.display = 'block';
+                initializeQuiz();
+            });
+
+            // Initialize the quiz
+            initializeQuiz();
+        });
+    </script>
+</body>
+</html>
